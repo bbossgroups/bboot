@@ -176,5 +176,12 @@ public class ApplicationStart extends BaseApplicationStart{
 //		ApplicationStart applicationStart = new ApplicationStart();
 //		applicationStart.start();
 	}
-
+	public static void boot(String configFile){
+		ApplicationStart applicationStart = new ApplicationStart();
+		applicationStart.start(  configFile);
+	}
+	public static void boot(){
+		ApplicationStart applicationStart = new ApplicationStart();
+		applicationStart.start(  );
+	}
 }

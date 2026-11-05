@@ -21,7 +21,14 @@ public class ApplicationStart extends BaseApplicationStart{
 	public ApplicationStart() {
 		// TODO Auto-generated constructor stub
 	}
-
+	public static void boot(String configFile){
+		ApplicationStart applicationStart = new ApplicationStart();
+		applicationStart.start(  configFile);
+	}
+	public static void boot(){
+		ApplicationStart applicationStart = new ApplicationStart();
+		applicationStart.start(  );
+	}
 	@Override
 	public String getServerType() {
 		return "Jetty";

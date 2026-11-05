@@ -25,7 +25,7 @@ public abstract class BaseApplicationStart {
 
 
 	protected  void initApplicationListeners(){
-		String applicationBootListeners = PropertiesUtil.getPropertiesContainer().getProperty("web.applicationBootListeners");
+		String applicationBootListeners = PropertiesUtil.getPropertiesContainer(this.configFile).getProperty("web.applicationBootListeners");
 		if(applicationBootListeners != null && !applicationBootListeners.trim().equals("")){
 			String[] applicationBootListeners_ = applicationBootListeners.split(",");
 			ApplicationListener applicationListener = null;
@@ -121,7 +121,7 @@ public abstract class BaseApplicationStart {
 	 */
 	private int _getIntProperty(String propertyName,int defaultValue){
 
-		return PropertiesUtil.getPropertiesContainer().getIntSystemEnvProperty(propertyName,defaultValue);
+		return PropertiesUtil.getPropertiesContainer(this.configFile).getIntSystemEnvProperty(propertyName,defaultValue);
 
 	}
 	/**
@@ -131,7 +131,7 @@ public abstract class BaseApplicationStart {
 	 * @return
 	 */
 	private boolean _getBooleanProperty(String propertyName,boolean defaultValue){
-		return PropertiesUtil.getPropertiesContainer().getBooleanSystemEnvProperty(propertyName,defaultValue);
+		return PropertiesUtil.getPropertiesContainer(this.configFile).getBooleanSystemEnvProperty(propertyName,defaultValue);
 	}
 	/**
 	 * 先从配置文件获取属性，如果配置文件中没有，则从系统jvm变量中取，如果系统变量中没有，则采用默认值
@@ -140,7 +140,7 @@ public abstract class BaseApplicationStart {
 	 * @return
 	 */
 	protected String _getStringProperty(String propertyName,String defaultValue){
-		return PropertiesUtil.getPropertiesContainer().getSystemEnvProperty(propertyName,defaultValue);
+		return PropertiesUtil.getPropertiesContainer(this.configFile).getSystemEnvProperty(propertyName,defaultValue);
 	}
 	public abstract  String getServerType();
 
@@ -231,24 +231,42 @@ public abstract class BaseApplicationStart {
     }
 	public void start() {
 
+		 start("application.properties");
+
+		
+
+	}
+	
+	public String getConfigFile() {
+		return configFile;
+	}
+	
+	protected String configFile ;
+	public void start(String configFile) {
+		if(configFile != null){
+			this.configFile = configFile;
+		}
+		else{
+			this.configFile = "application.properties";
+		}
 		ApplicationBootContext applicationBootContext = null;
 		try {
 			initApplicationListeners();
 			// 服务器的监听端口
-
-           
+			
+			
 			String contextPath = getContextPath();
-
+			
 			String docBase = getDocBase();
-            String workTempDir = getWorkTempDir();
-            log.info("workTempDir:{}",workTempDir);
+			String workTempDir = getWorkTempDir();
+			log.info("workTempDir:{}",workTempDir);
 			int port = getPort();
 			String host = this.getHost();
 			log.info("start "+getServerType()+" server on "+host+":"+port+ " with contextpath "+contextPath);
-            
+			
 			applicationBootContext = buildApplicationBootContext(  contextPath,  port,  appdir,docBase,host,workTempDir);
-
-            applicationBootContext.setUpgradeProtocol(isUpgradeProtocol());
+			
+			applicationBootContext.setUpgradeProtocol(isUpgradeProtocol());
 			beforeStartHandler(  applicationBootContext);
 			startContainer(applicationBootContext);
 			log.info("http://"+host+":"+port+contextPath);
@@ -261,9 +279,9 @@ public abstract class BaseApplicationStart {
 			log.error("",e);
 			failureHandler(e,  applicationBootContext);
 		}
-
 		
-
+		
+		
 	}
 
 
